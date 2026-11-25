@@ -781,6 +781,49 @@
   /* ---- Top strip (bell + theme toggle) — all that's left of the old full header, see
      renderTopStrip(). The title/stats/sync content that used to live here now lives in the
      Account tab instead. ---- */
+  /* ---- v35: card progress, plan rhythm, studies, book map ---- */
+  .card-progress{ height:4px; border-radius:999px; background:var(--line); overflow:hidden; margin:6px 0 4px; }
+  .card-progress span{ display:block; height:100%; background:var(--cat-color, var(--accent)); border-radius:999px; transition:width .6s var(--ease-out); }
+  .rhythm-box summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-weight:700; font-size:0.92rem; }
+  .rhythm-box summary::-webkit-details-marker{ display:none; }
+  .rhythm-box summary > span:first-child{ display:inline-flex; align-items:center; gap:6px; }
+  .rhythm-summary{ font-weight:600; font-size:0.8rem; color:var(--bad); margin-left:auto; }
+  .rhythm-summary.ok{ color:var(--good); }
+  .rhythm-explainer{ font-size:0.78rem; color:var(--ink-soft); margin:10px 0 10px; line-height:1.5; }
+  .rhythm-row{ display:grid; grid-template-columns:10px minmax(90px,1.2fr) 2fr auto auto; align-items:center; gap:10px; padding:5px 0; font-size:0.82rem; }
+  .rhythm-dot{ width:9px; height:9px; border-radius:50%; display:inline-block; flex-shrink:0; }
+  .rhythm-name{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rhythm-bar{ height:5px; border-radius:999px; background:var(--line); overflow:hidden; }
+  .rhythm-bar span{ display:block; height:100%; border-radius:999px; }
+  .rhythm-pass{ color:var(--ink-soft); font-size:0.74rem; white-space:nowrap; }
+  .rhythm-count{ font-weight:700; white-space:nowrap; font-size:0.78rem; }
+  .rhythm-count.behind{ color:var(--bad); }
+  @media (max-width:560px){ .rhythm-row{ grid-template-columns:10px 1fr auto; } .rhythm-bar, .rhythm-pass{ display:none; } }
+  .studies-section{ margin-top:26px; }
+  .studies-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .studies-head h3{ margin:0; display:inline-flex; align-items:center; gap:6px; }
+  .studies-sub{ font-size:0.78rem; color:var(--ink-soft); }
+  .studies-empty{ font-size:0.85rem; color:var(--ink-soft); line-height:1.55; margin:0; padding:14px 16px; border:1px dashed var(--line); border-radius:14px; }
+  .study-badge{ font-size:0.62rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; background:var(--cat-color); color:#fff; padding:2px 7px; border-radius:999px; vertical-align:2px; }
+  .archived-studies{ display:flex; flex-direction:column; margin-top:8px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .archived-study-row{ display:flex; align-items:center; gap:10px; background:var(--card); border:none; border-top:1px solid var(--line); padding:10px 14px; cursor:pointer; font-family:inherit; font-size:0.88rem; text-align:left; color:var(--ink); }
+  .archived-study-row:first-child{ border-top:none; }
+  .map-h4{ font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-soft); margin:18px 0 8px; }
+  .map-overview{ display:flex; flex-direction:column; gap:10px; }
+  .map-field{ display:flex; flex-direction:column; gap:4px; }
+  .map-label{ font-size:0.8rem; font-weight:700; }
+  .map-input{ width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:0.88rem; font-family:inherit; resize:vertical; margin-bottom:8px; background:var(--card); color:var(--ink); }
+  .map-field .map-input{ margin-bottom:0; }
+  .map-context summary{ cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--accent); }
+  .map-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .map-chip{ width:34px; height:34px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--ink-soft); font-size:0.78rem; font-weight:700; cursor:pointer; font-family:inherit; transition:background-color .2s ease, border-color .2s ease, color .2s ease; }
+  .map-chip.read{ border-color:var(--accent); color:var(--ink); }
+  .map-chip.mapped{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .map-chip.open{ box-shadow:0 0 0 3px var(--accent-soft); }
+  .map-legend{ display:inline-block; width:10px; height:10px; border-radius:3px; vertical-align:-1px; border:1px solid var(--accent); }
+  .map-legend.mapped{ background:var(--accent); }
+  .map-chapter-editor{ margin-top:12px; padding:12px; border:1px solid var(--accent); border-radius:12px; }
+  .cell-extra{ font-style:italic; }
   /* ---- Reading page (v34: a full drill-in page — Scripture, notes, completion, research) ---- */
   .reading-page{ max-width:720px; margin:0 auto; }
   .reader-text{ font-size:1.02rem; line-height:1.85; }
@@ -1538,7 +1581,7 @@ function openInAppReader(book, chapter){
 let readerNoteText = '';
 function renderReadingPage(){
   const maxCh = chaptersFor(readerBook) || 1;
-  const dueCat = ACTIVE_CATEGORIES.find(cat=>{
+  const dueCat = ACTIVE_CATEGORIES.concat(activeStudyTracks()).find(cat=>{
     const due = getDue(cat.id);
     return due && due.book === readerBook && due.chapter === readerChapter;
   });
@@ -1560,7 +1603,7 @@ function renderReadingPage(){
     ? `<span class="status-pill complete">&#10003; Logged complete</span>`
     : dueCat
       ? `<button class="btn primary" data-action="complete" data-cat="${dueCat.id}">${icon('check',15)} Mark complete</button>
-         <span style="font-size:0.8rem; color:var(--ink-soft);">This is today's ${escapeHtml(dueCat.name)} reading.</span>`
+         <span style="font-size:0.8rem; color:var(--ink-soft);">This is today's ${dueCat.isStudy ? 'study' : escapeHtml(dueCat.name)} reading${dueCat.isStudy ? ' for ' + escapeHtml(dueCat.name) : ''}.</span>`
       : loggedExtra
         ? `<span class="status-pill complete">&#10003; Logged as extra reading</span>`
         : `<button class="btn" id="readerLogExtraBtn">${icon('plus',14)} Log as extra reading</button>
@@ -1582,6 +1625,8 @@ function renderReadingPage(){
           ${completionHtml}
         </div>
       </div>
+
+      ${renderReaderStudyMap()}
 
       <div class="settings-box" style="max-width:none;">
         <h3>${icon('pencil',16)} Notes on this chapter</h3>
@@ -1748,7 +1793,102 @@ function setActivePlan(rawCategories){
   ACTIVE_CATEGORIES = cloneCategories(rawCategories).map(deriveCategory);
 }
 function activeTotalChapters(){ return ACTIVE_CATEGORIES.reduce((s,c)=>s+c.total,0); }
-function catById(id){ return ACTIVE_CATEGORIES.find(c=>c.id===id); }
+
+/* ---------------- Studies (v35): concurrent focused reading tracks ----------------
+   A study runs ALONGSIDE the main plan: a book (or a few) you're working through with focus.
+   Each one is turned into a "track" shaped exactly like a plan category ({id, name, color,
+   flat, total}) under the id 'study:<id>', with its position in state.cursors/state.cycles
+   under that same key. That means getDue / completeReading / skipReading / undoLast and the
+   Log all work on studies unchanged: no parallel code path to drift out of sync.
+   Each study also carries a Book Map: per-book overview (message, themes, audience,
+   revelations, key verse) and per-chapter notes, for digesting a book rather than just
+   getting through it. */
+const STUDY_COLORS = ['#7a4b8a','#2f6b6b','#8a5a2f','#3d5a8a','#6b7a2f','#8a2f4b'];
+function normalizeStudy(s){
+  if(!s || typeof s !== 'object' || !s.id) return null;
+  const books = Array.isArray(s.books) ? s.books
+    .filter(b=> b && typeof b.name === 'string' && chaptersFor(b.name))
+    .map(b=>({ name:b.name, chapters: chaptersFor(b.name) })) : [];
+  if(!books.length) return null;
+  const map = (s.map && typeof s.map === 'object') ? s.map : {};
+  return {
+    id: String(s.id),
+    name: (typeof s.name === 'string' && s.name.trim()) ? s.name.trim().slice(0,80) : books.map(b=>b.name).join(', '),
+    books,
+    color: typeof s.color === 'string' ? s.color : STUDY_COLORS[0],
+    createdAt: s.createdAt || todayStr(),
+    archived: !!s.archived,
+    map: {
+      overview: (map.overview && typeof map.overview === 'object') ? map.overview : {},
+      chapters: (map.chapters && typeof map.chapters === 'object') ? map.chapters : {}
+    }
+  };
+}
+function studyTrackId(studyId){ return 'study:' + studyId; }
+let STUDY_TRACKS = [];
+let studyTracksSig = '';
+function refreshStudyTracks(){
+  const list = state.studies || [];
+  const sig = list.map(s=> s.id + (s.archived?'a':'') + s.books.map(b=>b.name).join('|')).join(';');
+  if(sig === studyTracksSig) return;
+  studyTracksSig = sig;
+  STUDY_TRACKS = list.map(s=> Object.assign(deriveCategory({ id: studyTrackId(s.id), name: s.name, color: s.color, books: s.books }), { isStudy:true, studyId:s.id, archived:s.archived }));
+}
+function activeStudyTracks(){ return STUDY_TRACKS.filter(t=> !t.archived); }
+function studyById(id){ return (state.studies||[]).find(s=>s.id===id); }
+function catById(id){ return ACTIVE_CATEGORIES.find(c=>c.id===id) || STUDY_TRACKS.find(t=>t.id===id); }
+// "Readings done" in a track = every completed chapter across every pass. This is the number
+// that SHOULD match across sections if you read each one daily, regardless of section length.
+function trackReadingsDone(t){ return (state.cycles[t.id]||0) * t.total + (state.cursors[t.id]||0); }
+
+function createStudy(name, bookNames){
+  const books = bookNames.filter(n=> chaptersFor(n)).map(n=>({ name:n, chapters: chaptersFor(n) }));
+  if(!books.length) return null;
+  const id = 's' + Math.random().toString(36).slice(2,8) + Date.now().toString(36);
+  const study = normalizeStudy({
+    id, name, books,
+    color: STUDY_COLORS[(state.studies||[]).length % STUDY_COLORS.length],
+    createdAt: todayStr(), archived:false, map:{}
+  });
+  if(!state.studies) state.studies = [];
+  state.studies.push(study);
+  refreshStudyTracks();
+  saveState();
+  return study;
+}
+function setStudyArchived(id, archived){
+  const s = studyById(id); if(!s) return;
+  s.archived = !!archived;
+  refreshStudyTracks(); saveState(); render();
+}
+function deleteStudy(id){
+  // Reading history stays in the log (it's real reading you did); only the study, its map,
+  // and its position are removed. Orphaned log rows show under the Log's "Other" column.
+  state.studies = (state.studies||[]).filter(s=>s.id!==id);
+  delete state.cursors[studyTrackId(id)]; delete state.cycles[studyTrackId(id)];
+  refreshStudyTracks(); saveState(); render();
+}
+// Book-map writes happen on every keystroke, so they mutate state and persist WITHOUT a
+// re-render (the field already shows what was typed), with a short debounce on the save.
+let mapSaveTimer = null;
+function setStudyMapField(studyId, scope, key, field, value){
+  const s = studyById(studyId); if(!s) return;
+  const bucket = scope === 'overview' ? s.map.overview : s.map.chapters;
+  if(!bucket[key] || typeof bucket[key] !== 'object') bucket[key] = {};
+  bucket[key][field] = String(value).slice(0, 2000);
+  clearTimeout(mapSaveTimer);
+  mapSaveTimer = setTimeout(()=> saveState(), 400);
+}
+function chapterMapEntry(study, book, ch){ return (study.map.chapters[book + '|' + ch]) || {}; }
+function chapterIsMapped(study, book, ch){
+  const e = chapterMapEntry(study, book, ch);
+  return !!((e.title||'').trim() || (e.notes||'').trim());
+}
+function studyChaptersRead(study, book){
+  const set = new Set(state.log.filter(e=> e.status==='complete' && e.book===book).map(e=> Number(e.chapter)));
+  state.extraLog.filter(e=> e.book===book && e.chapter).forEach(e=> set.add(Number(e.chapter)));
+  return set;
+}
 
 /* ---------------- State ---------------- */
 const STORAGE_KEY = 'bibleReadingTrackerState_v1';
@@ -1763,7 +1903,7 @@ function defaultState(){
   return {
     cursors:{}, cycles:{}, log:[], plan:null, journal:[], readingApp:'biblegateway',
     memorization:[], extraLog:[], checkins:[], groupSessionsDone:{},
-    dailyReminder:{ enabled:false, hour:7 },
+    dailyReminder:{ enabled:false, hour:7 }, studies:[],
     profile:{ displayName:'', bio:'', color: COLOR_PALETTE[0], photo:'', aboutMe:'', location:'', favoriteSong:'', lifeVerse:'', visibility:'friends' }
   };
 }
@@ -1790,23 +1930,39 @@ function sanitizeProfile(p){
     visibility: p.visibility === 'public' ? 'public' : 'friends'
   };
 }
+// ONE normalizer for every path state enters the app (localStorage, cloud snapshot), plus one
+// serializer for every path it leaves (cloud push). v35 fix: these used to be three hand-copied
+// field lists, and fields added later (groupSessionsDone, dailyReminder) were silently dropped
+// on reload and never synced. Adding a field now means adding it here, once.
+function normalizeState(d){
+  d = d || {};
+  const dr = d.dailyReminder;
+  return {
+    cursors: d.cursors || {},
+    cycles: d.cycles || {},
+    log: Array.isArray(d.log) ? d.log : [],
+    plan: d.plan || null,
+    journal: Array.isArray(d.journal) ? d.journal : [],
+    readingApp: READING_APPS[d.readingApp] ? d.readingApp : 'biblegateway',
+    memorization: Array.isArray(d.memorization) ? d.memorization : [],
+    extraLog: Array.isArray(d.extraLog) ? d.extraLog : [],
+    checkins: Array.isArray(d.checkins) ? d.checkins : [],
+    groupSessionsDone: (d.groupSessionsDone && typeof d.groupSessionsDone === 'object') ? d.groupSessionsDone : {},
+    dailyReminder: (dr && typeof dr === 'object') ? { enabled: !!dr.enabled, hour: Number(dr.hour) || 7 } : { enabled:false, hour:7 },
+    studies: Array.isArray(d.studies) ? d.studies.map(normalizeStudy).filter(Boolean) : [],
+    profile: sanitizeProfile(d.profile)
+  };
+}
+function serializeStateForSync(){
+  const s = normalizeState(state);
+  delete s.profile; // profile is pushed below as-is (already sanitized)
+  return Object.assign(s, { profile: state.profile });
+}
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     if(!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return {
-      cursors: parsed.cursors || {},
-      cycles: parsed.cycles || {},
-      log: Array.isArray(parsed.log) ? parsed.log : [],
-      plan: parsed.plan || null,
-      journal: Array.isArray(parsed.journal) ? parsed.journal : [],
-      readingApp: READING_APPS[parsed.readingApp] ? parsed.readingApp : 'biblegateway',
-      memorization: Array.isArray(parsed.memorization) ? parsed.memorization : [],
-      extraLog: Array.isArray(parsed.extraLog) ? parsed.extraLog : [],
-      checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
-      profile: sanitizeProfile(parsed.profile)
-    };
+    return normalizeState(JSON.parse(raw));
   }catch(e){ return defaultState(); }
 }
 function saveState(opts){
@@ -3174,18 +3330,7 @@ function subscribeToUserDoc(){
   });
 }
 function applyRemoteState(data){
-  state = {
-    cursors: data.cursors || {},
-    cycles: data.cycles || {},
-    log: data.log || [],
-    plan: data.plan || null,
-    journal: Array.isArray(data.journal) ? data.journal : [],
-    readingApp: READING_APPS[data.readingApp] ? data.readingApp : 'biblegateway',
-    memorization: Array.isArray(data.memorization) ? data.memorization : [],
-    extraLog: Array.isArray(data.extraLog) ? data.extraLog : [],
-    checkins: Array.isArray(data.checkins) ? data.checkins : [],
-    profile: sanitizeProfile(data.profile)
-  };
+  state = normalizeState(data);
   saveState({skipSync:true});
   syncStatus='synced'; lastSyncedAt=Date.now();
   render();
@@ -3199,11 +3344,9 @@ function applyRemoteState(data){
 function pushStateNow(docRefOverride){
   if(!fbDb || !currentUser) return;
   const docRef = docRefOverride || fbDb.collection('userProgress').doc(currentUser.uid);
-  docRef.set({
-    cursors: state.cursors, cycles: state.cycles, log: state.log, plan: state.plan, journal: state.journal, readingApp: state.readingApp,
-    memorization: state.memorization, extraLog: state.extraLog, checkins: state.checkins, profile: state.profile,
+  docRef.set(Object.assign(serializeStateForSync(), {
     _writerId: CLIENT_ID, _updatedAt: Date.now()
-  }).catch(err=>{ syncStatus='error'; syncMessage=err.message; render(); });
+  })).catch(err=>{ syncStatus='error'; syncMessage=err.message; render(); });
   syncPublicActivity();
 }
 function scheduleRemoteSync(){
@@ -4550,6 +4693,7 @@ function saveCustomPlan(){
 /* ---------------- Rendering ---------------- */
 function render(){
   ensurePlanReady();
+  refreshStudyTracks();
   const app = document.getElementById('app');
 
   // This whole app rebuilds the page's HTML from scratch on every render() call — simple, but
@@ -4599,7 +4743,7 @@ function render(){
     restoreFocus();
     return;
   }
-  const tabContent = readerOpen ? renderReadingPage() : ownProfileOpen ? renderOwnProfilePage() : viewedProfileUid ? renderProfilePage() : (
+  const tabContent = readerOpen ? renderReadingPage() : studyOpenId ? renderStudyPage() : ownProfileOpen ? renderOwnProfilePage() : viewedProfileUid ? renderProfilePage() : (
     activeTab==='today' ? renderToday() :
     activeTab==='log' ? renderLog() :
     activeTab==='journal' ? renderJournal() :
@@ -4615,8 +4759,8 @@ function render(){
   // group) slides in from the right like a native navigation push; switching between top-level
   // tabs just cross-fades. Anything that re-renders the same view (typing, a background sync
   // completing) gets no animation class at all, so it stays instant as before.
-  const isDrillIn = readerOpen || ownProfileOpen || !!viewedProfileUid || (activeTab==='community' && (!!activeGroupId || !!activeDmUid));
-  const viewKey = activeTab + (readerOpen ? ':reader:'+readerBook+':'+readerChapter : '') + (ownProfileOpen ? ':ownprofile' : '') + (viewedProfileUid ? ':profile:'+viewedProfileUid : '') + (activeTab==='community' && activeGroupId ? ':group:'+activeGroupId : '') + (activeTab==='community' && activeDmUid ? ':dm:'+activeDmUid : '');
+  const isDrillIn = readerOpen || !!studyOpenId || ownProfileOpen || !!viewedProfileUid || (activeTab==='community' && (!!activeGroupId || !!activeDmUid));
+  const viewKey = activeTab + (readerOpen ? ':reader:'+readerBook+':'+readerChapter : '') + (studyOpenId ? ':study:'+studyOpenId : '') + (ownProfileOpen ? ':ownprofile' : '') + (viewedProfileUid ? ':profile:'+viewedProfileUid : '') + (activeTab==='community' && activeGroupId ? ':group:'+activeGroupId : '') + (activeTab==='community' && activeDmUid ? ':dm:'+activeDmUid : '');
   const viewChanged = viewKey !== lastRenderedViewKey;
   lastRenderedViewKey = viewKey;
   const viewAnimClass = viewChanged ? (isDrillIn ? 'view-enter-slide' : 'view-enter-fade') : '';
@@ -5206,10 +5350,195 @@ function renderConsiderHim(){
 // The checkmark pop plays exactly once per completion — a background re-render inside the 700ms
 // window justCompletedCat stays set must NOT replay it (systemic replay-bug fix).
 let pillPopRenderedFor = null;
-function renderToday(){
-  const isToday = selectedDate===todayStr();
-  const cards = ACTIVE_CATEGORIES.map(cat=>{
-    const due = getDue(cat.id);
+/* ---------------- Studies UI (v35) ---------------- */
+let studyCreateOpen = false;
+let studyDraftName = '';
+let studyDraftBooks = [];
+let lastRenderedStudyCreateOpen = false;
+let studyOpenId = null;            // drill-in study page
+let studyMapChapterKey = null;     // which chapter's map editor is expanded ('Book|ch')
+let archivedStudiesOpen = false;
+
+const MAP_OVERVIEW_FIELDS = [
+  { key:'message',     label:'The message',            hint:"The book's big idea, in your own words." },
+  { key:'themes',      label:'Themes',                 hint:'Threads that keep coming back.' },
+  { key:'audience',    label:'Audience & setting',     hint:'Who it was written to, and what they were facing.' },
+  { key:'revelations', label:'Revelations',            hint:'What God showed you through this book.' },
+  { key:'keyVerse',    label:'Key verse',              hint:'The verse that holds the book together for you.' }
+];
+
+function renderStudyCreateModal(){
+  if(!studyCreateOpen){ lastRenderedStudyCreateOpen = false; return ''; }
+  const isNew = !lastRenderedStudyCreateOpen;
+  lastRenderedStudyCreateOpen = true;
+  const bookOptions = BOOK_LIBRARY.filter(b=> !studyDraftBooks.includes(b.name))
+    .map(b=>`<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+  const totalCh = studyDraftBooks.reduce((s,n)=> s + chaptersFor(n), 0);
+  return `
+    <div id="studyCreateBackdrop" class="dialog-backdrop ${isNew?'overlay-animate':''}"></div>
+    <div class="dialog-card ${isNew?'overlay-animate':''}" role="dialog" aria-modal="true" style="width:min(440px, calc(100vw - 48px)); text-align:left;">
+      <div class="sheet-header" style="margin-bottom:6px;">
+        <h3 style="margin:0;">${icon('scroll',16)} Start a study</h3>
+        <button type="button" class="sheet-close-btn" id="studyCreateCloseBtn" aria-label="Close">${icon('close',18)}</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--ink-soft); margin:0 0 12px;">Runs alongside your plan with its own card on Today. Pick one book for a deep book study, or a few for a themed study.</p>
+      <div class="auth-field">
+        <label for="studyDraftBookSelect">Books</label>
+        <div style="display:flex; gap:8px;">
+          <select id="studyDraftBookSelect" style="flex:1; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:0.9rem; font-family:inherit;">${bookOptions}</select>
+          <button class="btn small" id="studyAddBookBtn">Add</button>
+        </div>
+      </div>
+      ${studyDraftBooks.length ? `
+        <div class="book-chip-list" style="margin-bottom:10px;">
+          ${studyDraftBooks.map(n=>`<span class="book-chip">${escapeHtml(n)}<button type="button" class="chip-remove" data-study-remove-book="${escapeHtml(n)}" aria-label="Remove ${escapeHtml(n)}">${icon('close',12)}</button></span>`).join('')}
+        </div>
+        <p style="font-size:0.78rem; color:var(--ink-soft); margin:0 0 10px;">${totalCh} chapter${totalCh===1?'':'s'}${studyDraftBooks.length===1 ? ' &middot; includes a Book Map' : ''}</p>` : ''}
+      <div class="auth-field">
+        <label for="studyDraftName">Name (optional)</label>
+        <input type="text" id="studyDraftName" value="${escapeHtml(studyDraftName)}" placeholder="${studyDraftBooks.length ? escapeHtml(studyDraftBooks.length===1 ? studyDraftBooks[0] + ' study' : studyDraftBooks.join(', ')) : 'e.g. Philippians with Tuesday group'}">
+      </div>
+      <button class="btn primary" id="studyCreateBtn" style="width:100%;" ${studyDraftBooks.length?'':'disabled'}>Start study</button>
+    </div>`;
+}
+
+function renderStudyPage(){
+  const s = studyById(studyOpenId);
+  if(!s) return `<div class="empty-note">That study no longer exists.</div>`;
+  const track = STUDY_TRACKS.find(t=> t.studyId === s.id);
+  const pos = track ? (state.cursors[track.id]||0) : 0;
+  const passes = track ? (state.cycles[track.id]||0) : 0;
+  const due = track ? getDue(track.id) : null;
+  const totalCh = s.books.reduce((n,b)=> n + b.chapters, 0);
+  const mappedCount = s.books.reduce((n,b)=>{
+    let c = 0; for(let ch=1; ch<=b.chapters; ch++) if(chapterIsMapped(s, b.name, ch)) c++;
+    return n + c;
+  }, 0);
+
+  const booksHtml = s.books.map((b, bi)=>{
+    const ov = s.map.overview[b.name] || {};
+    const ctx = BOOK_CONTEXT[b.name];
+    const readSet = studyChaptersRead(s, b.name);
+    const chips = [];
+    for(let ch=1; ch<=b.chapters; ch++){
+      const key = b.name + '|' + ch;
+      const mapped = chapterIsMapped(s, b.name, ch);
+      const read = readSet.has(ch);
+      chips.push(`<button type="button" class="map-chip ${mapped?'mapped':''} ${read?'read':''} ${studyMapChapterKey===key?'open':''}" data-map-chapter="${escapeHtml(key)}" title="${escapeHtml(b.name)} ${ch}${read?' · read':''}${mapped?' · mapped':''}">${ch}</button>`);
+    }
+    let chapterEditor = '';
+    if(studyMapChapterKey && studyMapChapterKey.startsWith(b.name + '|')){
+      const ch = Number(studyMapChapterKey.split('|')[1]);
+      const e = chapterMapEntry(s, b.name, ch);
+      chapterEditor = `
+        <div class="map-chapter-editor">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong>${escapeHtml(b.name)} ${ch}</strong>
+            <button class="btn small" data-read-book="${escapeHtml(b.name)}" data-read-chapter="${ch}" style="margin-left:auto;">Read ${ch} &rarr;</button>
+          </div>
+          <input type="text" id="mapCh-title" data-map-study="${s.id}" data-map-scope="chapters" data-map-key="${escapeHtml(studyMapChapterKey)}" data-map-field="title" value="${escapeHtml(e.title||'')}" placeholder="This chapter in one line" class="map-input">
+          <textarea id="mapCh-notes" data-map-study="${s.id}" data-map-scope="chapters" data-map-key="${escapeHtml(studyMapChapterKey)}" data-map-field="notes" rows="4" placeholder="Themes, who's speaking, what it reveals about God, how it connects to the whole book…" class="map-input">${escapeHtml(e.notes||'')}</textarea>
+        </div>`;
+    }
+    return `
+      <div class="settings-box" style="max-width:none;">
+        <h3 style="margin-bottom:4px;">${escapeHtml(b.name)}</h3>
+        <p style="font-size:0.8rem; color:var(--ink-soft); margin:0 0 12px;">${b.chapters} chapters &middot; ${readSet.size} read</p>
+        ${ctx ? `
+          <details class="map-context" ${keepOpenAttrs('studyCtx:'+s.id+':'+b.name)}>
+            <summary>Background to start from</summary>
+            <div class="research-facts" style="margin-top:10px;">
+              <div><span>Author</span><strong>${ctx.author}</strong></div>
+              <div><span>Date</span><strong>${ctx.date}</strong></div>
+              <div><span>Audience</span><strong>${ctx.audience}</strong></div>
+              <div><span>Themes</span><strong>${ctx.themes}</strong></div>
+            </div>
+            <p style="font-size:0.86rem; line-height:1.6; margin:10px 0 0;">${ctx.context}</p>
+          </details>` : ''}
+        <h4 class="map-h4">Book map</h4>
+        <div class="map-overview">
+          ${MAP_OVERVIEW_FIELDS.map(f=>`
+            <label class="map-field">
+              <span class="map-label">${f.label}</span>
+              <textarea id="mapOv-${bi}-${f.key}" data-map-study="${s.id}" data-map-scope="overview" data-map-key="${escapeHtml(b.name)}" data-map-field="${f.key}" rows="${f.key==='keyVerse'?1:2}" placeholder="${f.hint}" class="map-input">${escapeHtml(ov[f.key]||'')}</textarea>
+            </label>`).join('')}
+        </div>
+        <h4 class="map-h4">Chapter by chapter</h4>
+        <p style="font-size:0.75rem; color:var(--ink-soft); margin:0 0 8px;">Tap a chapter to map it. <span class="map-legend read"></span> read &nbsp; <span class="map-legend mapped"></span> mapped</p>
+        <div class="map-chips">${chips.join('')}</div>
+        ${chapterEditor}
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="reading-page">
+      <div class="settings-box" style="max-width:none; border-left:5px solid ${s.color};">
+        <button class="btn small back-btn" id="studyBackBtn" style="margin-bottom:10px;">${icon('back',16)} Back</button>
+        <h3 style="margin:0 0 2px; font-size:1.25rem;">${escapeHtml(s.name)}</h3>
+        <p style="font-size:0.82rem; color:var(--ink-soft); margin:0 0 12px;">
+          Started ${fmtDate(s.createdAt)} &middot; ${track ? trackReadingsDone(track) : 0} readings &middot; ${mappedCount} of ${totalCh} chapters mapped${s.archived ? ' &middot; finished' : ''}
+        </p>
+        <div class="card-progress" style="margin-bottom:12px;"><span style="width:${Math.round(pos/Math.max(1,totalCh)*100)}%; background:${s.color};"></span></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${due && !s.archived ? `<button class="btn primary" data-read-book="${escapeHtml(due.book)}" data-read-chapter="${due.chapter}">Read next: ${escapeHtml(due.book)} ${due.chapter} &rarr;</button>` : ''}
+          <button class="btn" id="studyArchiveBtn">${s.archived ? 'Resume study' : (passes >= 1 ? 'Mark finished' : 'Pause / finish')}</button>
+          <button class="btn danger" id="studyDeleteBtn">Delete</button>
+        </div>
+      </div>
+      ${booksHtml}
+    </div>`;
+}
+
+// On the reading page: if the open chapter belongs to an active study, map it right there.
+function renderReaderStudyMap(){
+  const studies = (state.studies||[]).filter(s=> !s.archived && s.books.some(b=> b.name === readerBook));
+  if(!studies.length) return '';
+  return studies.map(s=>{
+    const key = readerBook + '|' + readerChapter;
+    const e = chapterMapEntry(s, readerBook, readerChapter);
+    return `
+      <div class="settings-box" style="max-width:none; border-left:5px solid ${s.color};">
+        <h3>${icon('scroll',16)} Book map &mdash; ${escapeHtml(s.name)}</h3>
+        <input type="text" id="rpMap-${s.id}-title" data-map-study="${s.id}" data-map-scope="chapters" data-map-key="${escapeHtml(key)}" data-map-field="title" value="${escapeHtml(e.title||'')}" placeholder="${escapeHtml(readerBook)} ${readerChapter} in one line" class="map-input">
+        <textarea id="rpMap-${s.id}-notes" data-map-study="${s.id}" data-map-scope="chapters" data-map-key="${escapeHtml(key)}" data-map-field="notes" rows="3" placeholder="Themes, what it reveals, how it fits the whole book…" class="map-input">${escapeHtml(e.notes||'')}</textarea>
+        <button class="btn small" data-open-study="${s.id}">Open full book map &rarr;</button>
+      </div>`;
+  }).join('');
+}
+
+// "Plan rhythm" (v35): sections are different lengths on purpose, so their positions
+// (43/182 vs 15/28) can't be compared. What SHOULD line up is readings done per section — read
+// every section daily and they're equal no matter where each sits in its cycle. This strip
+// makes that visible and gently flags any section that's fallen out of step.
+function renderPlanRhythm(){
+  if(ACTIVE_CATEGORIES.length < 2) return '';
+  const counts = ACTIVE_CATEGORIES.map(c=> trackReadingsDone(c));
+  const lead = Math.max.apply(null, counts);
+  const inStep = counts.every(n=> n === lead);
+  const rows = ACTIVE_CATEGORIES.map((c,i)=>{
+    const behind = lead - counts[i];
+    const pct = Math.round(((state.cursors[c.id]||0) / c.total) * 100);
+    return `
+      <div class="rhythm-row">
+        <span class="rhythm-dot" style="background:${c.color};"></span>
+        <span class="rhythm-name">${escapeHtml(c.name)}</span>
+        <span class="rhythm-bar"><span style="width:${pct}%; background:${c.color};"></span></span>
+        <span class="rhythm-pass">Pass ${(state.cycles[c.id]||0)+1}</span>
+        <span class="rhythm-count ${behind>0?'behind':''}">${counts[i]} chapters${behind>0 ? ` &middot; ${behind} behind` : ''}</span>
+      </div>`;
+  }).join('');
+  return `
+    <details class="settings-box rhythm-box" style="max-width:none;" ${keepOpenAttrs('planRhythm', !inStep)}>
+      <summary>
+        <span>${icon('chart',15)} Plan rhythm</span>
+        <span class="rhythm-summary ${inStep?'ok':''}">${inStep ? `All sections in step &middot; ${lead} chapters read in each` : `${counts.filter(n=>n<lead).length} section${counts.filter(n=>n<lead).length===1?'':'s'} out of step`}</span>
+      </summary>
+      <p class="rhythm-explainer">Sections are different lengths, so shorter ones cycle more often. That's expected. Staying in step means every section has the same total chapters read, counting every pass.</p>
+      ${rows}
+    </details>`;
+}
+function renderTrackCard(cat){
+  const due = getDue(cat.id);
     const entriesToday = logEntriesFor(cat.id, selectedDate);
     const lastEntry = entriesToday[entriesToday.length-1];
     let statusHtml = '';
@@ -5227,22 +5556,49 @@ function renderToday(){
       <div class="today-log-list">
         ${entriesToday.map(e=>`<div>${e.status==='complete'?'&#10003;':'&#8631;'} ${e.book} ${e.chapter} &mdash; ${e.status}</div>`).join('')}
       </div>` : '';
+    const pos = state.cursors[cat.id]||0;
+    const passPct = Math.round((pos / cat.total) * 100);
+    const studyDone = cat.isStudy && (state.cycles[cat.id]||0) >= 1;
     return `
       <div class="card" style="--cat-color:${cat.color}">
-        <div class="cat-name">${cat.name}</div>
+        <div class="cat-name">${cat.isStudy ? `<span class="study-badge">Study</span> ` : ''}${escapeHtml(cat.name)}</div>
         ${statusHtml}
+        ${studyDone && pos === 0 ? `<span class="status-pill complete">&#10003; Study read through${(state.cycles[cat.id]||0)>1 ? ' ' + state.cycles[cat.id] + '&times;' : ''}</span>` : ''}
         <div class="due">${due.book} ${due.chapter}</div>
-        <div class="meta">Next up &middot; cycle ${(state.cycles[cat.id]||0)+1} &middot; ${state.cursors[cat.id]||0}/${cat.total} chapters into this pass</div>
+        <div class="card-progress"><span style="width:${passPct}%;"></span></div>
+        <div class="meta">Reading ${pos+1} of ${cat.total} &middot; pass ${(state.cycles[cat.id]||0)+1} &middot; ${trackReadingsDone(cat)} chapters read total</div>
         <div class="actions">
           <button class="btn" data-read-book="${due.book}" data-read-chapter="${due.chapter}">${state.readingApp==='cultivate' ? 'Read here' : 'Read in ' + READING_APPS[state.readingApp].label} &rarr;</button>
           <button class="btn primary" data-action="complete" data-cat="${cat.id}">Mark complete</button>
           <button class="btn small" data-add-note-book="${due.book}" data-add-note-chapter="${due.chapter}">${icon('pencil',13)} Add note</button>
           <button class="btn" data-action="skip" data-cat="${cat.id}">Skip &rarr; next time</button>
           ${lastLogEntry(cat.id) ? `<button class="btn small" data-action="undo" data-cat="${cat.id}">Undo last</button>` : ''}
+          ${cat.isStudy ? `<button class="btn small" data-open-study="${cat.studyId}">${icon('scroll',13)} Book map</button>` : ''}
         </div>
         ${priorLogsHtml}
       </div>`;
-  }).join('');
+}
+function renderToday(){
+  const isToday = selectedDate===todayStr();
+  const cards = ACTIVE_CATEGORIES.map(renderTrackCard).join('');
+  const studyTracks = activeStudyTracks();
+  const archivedCount = STUDY_TRACKS.length - studyTracks.length;
+  const studiesHtml = `
+    <div class="studies-head">
+      <h3>${icon('scroll',16)} Studies</h3>
+      <span class="studies-sub">Focused reading that runs alongside your plan</span>
+      <button class="btn small primary" id="startStudyBtn" style="margin-left:auto;">${icon('plus',13)} Start a study</button>
+    </div>
+    ${studyTracks.length
+      ? `<div class="grid">${studyTracks.map(renderTrackCard).join('')}</div>`
+      : `<p class="studies-empty">Studying a book on its own, with a group, or alongside a devotional? Start a study and it gets its own card here, plus a Book Map for working through its message and themes.</p>`}
+    ${archivedCount ? `<button class="btn small" id="showArchivedStudiesBtn" style="margin-top:8px;">${archivedStudiesOpen ? 'Hide' : 'Show'} ${archivedCount} finished ${archivedCount===1?'study':'studies'}</button>` : ''}
+    ${archivedStudiesOpen ? `<div class="archived-studies">${STUDY_TRACKS.filter(t=>t.archived).map(t=>`
+      <button type="button" class="archived-study-row" data-open-study="${t.studyId}">
+        <span class="rhythm-dot" style="background:${t.color};"></span>${escapeHtml(t.name)}
+        <span style="margin-left:auto; color:var(--ink-soft); font-size:0.78rem;">${trackReadingsDone(t)} readings &rarr;</span>
+      </button>`).join('')}</div>` : ''}
+    ${renderStudyCreateModal()}`;
 
   // Shows the full picker until you've answered for this date, then collapses to a single
   // acknowledgement line instead of continuing to take up space at the top of the page — "Change"
@@ -5285,10 +5641,15 @@ function renderToday(){
       <input type="date" id="dateSel" value="${selectedDate}" max="${todayStr()}">
       ${!isToday ? `<button class="btn small" id="backToToday">Back to today</button>` : ''}
       <span style="font-size:0.8rem; color:var(--ink-soft);">${fmtDate(selectedDate)}</span>
-      <button class="btn small" id="quickNoteBtn" style="margin-left:auto;">${icon('pencil',13)} Quick note</button>
+      <span style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn small" id="logOtherReadingBtn">${icon('plus',13)} Log other reading</button>
+        <button class="btn small" id="quickNoteBtn">${icon('pencil',13)} Quick note</button>
+      </span>
     </div>
+    ${renderPlanRhythm()}
     <div class="grid">${cards}</div>
     ${extraLoggedHtml}
+    <div class="studies-section">${studiesHtml}</div>
     ${renderTodayNotifStrip()}
     ${renderExtraReadingSheet()}
     ${renderQuickNoteModal()}
@@ -5411,7 +5772,15 @@ function renderTodayNotifStrip(){
 }
 
 function renderLog(){
-  const dates = Array.from(new Set(state.log.map(e=>e.date))).sort().reverse();
+  // v35: the Log shows EVERYTHING you read — plan sections, each study (including finished
+  // ones), outside-plan reading, and an "Other" column for anything whose track no longer
+  // exists (e.g. from a deleted study or an old plan), so no reading ever silently disappears.
+  const columns = ACTIVE_CATEGORIES.map(c=>({ id:c.id, name:c.name }))
+    .concat(STUDY_TRACKS.map(t=>({ id:t.id, name:'Study: ' + t.name })));
+  const knownIds = new Set(columns.map(c=>c.id));
+  const hasOrphans = state.log.some(e=> !knownIds.has(e.categoryId));
+  const hasExtra = state.extraLog.length > 0;
+  const dates = Array.from(new Set(state.log.map(e=>e.date).concat(state.extraLog.map(e=>e.date)))).sort().reverse();
   if(!dates.length){
     return emptyState('calendar', "No readings logged yet — once you mark a chapter complete on the Today tab, it'll show up here.");
   }
@@ -5426,22 +5795,27 @@ function renderLog(){
     return new Date(y, m-1, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
   };
   return ymKeys.map((ym, i)=>{
+    const cellFor = entries => {
+      if(!entries.length) return `<td></td>`;
+      return `<td class="${entries.some(e=>e.status==='complete')?'cell-complete':'cell-skipped'}">
+        ${entries.map(e=>`${e.book} ${e.chapter}${e.status==='skipped'?' (skipped)':''}`).join(', ')}
+      </td>`;
+    };
     const rows = groups[ym].map(date=>{
-      const cells = ACTIVE_CATEGORIES.map(cat=>{
-        const entries = logEntriesFor(cat.id, date);
-        if(!entries.length) return `<td></td>`;
-        return `<td class="${entries.some(e=>e.status==='complete')?'cell-complete':'cell-skipped'}">
-          ${entries.map(e=>`${e.book} ${e.chapter}${e.status==='skipped'?' (skipped)':''}`).join(', ')}
-        </td>`;
-      }).join('');
-      return `<tr><td>${fmtDate(date)}</td>${cells}</tr>`;
+      const cells = columns.map(col=> cellFor(logEntriesFor(col.id, date))).join('');
+      const extraCell = !hasExtra ? '' : (()=>{
+        const xs = state.extraLog.filter(e=>e.date===date);
+        return xs.length ? `<td class="cell-complete cell-extra">${xs.map(e=>`${e.book}${e.chapter?' '+e.chapter:''}`).join(', ')}</td>` : `<td></td>`;
+      })();
+      const otherCell = !hasOrphans ? '' : cellFor(state.log.filter(e=> e.date===date && !knownIds.has(e.categoryId)));
+      return `<tr><td>${fmtDate(date)}</td>${cells}${extraCell}${otherCell}</tr>`;
     }).join('');
     return `
       <details class="month-group" ${keepOpenAttrs('logMonth:'+ym, i===0)}>
         <summary>${monthName(ym)} <span style="color:var(--ink-soft); font-weight:500;">${groups[ym].length} day(s) logged</span></summary>
         <div class="log-scroll">
           <table class="logtable">
-            <thead><tr><th>Date</th>${ACTIVE_CATEGORIES.map(c=>`<th>${c.name}</th>`).join('')}</tr></thead>
+            <thead><tr><th>Date</th>${columns.map(c=>`<th>${escapeHtml(c.name)}</th>`).join('')}${hasExtra?'<th>Outside plan</th>':''}${hasOrphans?'<th>Other</th>':''}</tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
@@ -7021,6 +7395,7 @@ function switchToTab(tabId){
   sidebarOpen = false;
   ownProfileOpen = false;
   readerOpen = false;
+  studyOpenId = null; studyMapChapterKey = null;
   closeDm();
   if(viewedProfileUid) closeViewedProfile();
   // Warm both sub-tabs' caches the moment Community opens, so switching between Friends/Groups
@@ -7329,12 +7704,77 @@ function attachEvents(){
   }
   const openExtraSheetBtn = document.getElementById('openExtraSheetBtn');
   if(openExtraSheetBtn) openExtraSheetBtn.addEventListener('click', ()=>{ extraReadingSheetOpen = true; render(); });
+  const logOtherReadingBtn = document.getElementById('logOtherReadingBtn');
+  if(logOtherReadingBtn) logOtherReadingBtn.addEventListener('click', ()=>{ extraReadingSheetOpen = true; render(); });
   const closeExtraSheetBtn = document.getElementById('closeExtraSheetBtn');
   if(closeExtraSheetBtn) closeExtraSheetBtn.addEventListener('click', ()=>{ extraReadingSheetOpen = false; render(); });
   const extraSheetBackdrop = document.getElementById('extraSheetBackdrop');
   if(extraSheetBackdrop) extraSheetBackdrop.addEventListener('click', ()=>{ extraReadingSheetOpen = false; render(); });
   const memorizeReminderBtn = document.getElementById('memorizeReminderBtn');
   if(memorizeReminderBtn) memorizeReminderBtn.addEventListener('click', ()=> switchToTab('memorize'));
+  // ---- Studies (v35) ----
+  const startStudyBtn = document.getElementById('startStudyBtn');
+  if(startStudyBtn) startStudyBtn.addEventListener('click', ()=>{
+    studyCreateOpen = true; studyDraftName = ''; studyDraftBooks = []; render();
+  });
+  const closeStudyCreate = ()=>{ studyCreateOpen = false; render(); };
+  const studyCreateCloseBtn = document.getElementById('studyCreateCloseBtn');
+  if(studyCreateCloseBtn) studyCreateCloseBtn.addEventListener('click', closeStudyCreate);
+  const studyCreateBackdrop = document.getElementById('studyCreateBackdrop');
+  if(studyCreateBackdrop) studyCreateBackdrop.addEventListener('click', closeStudyCreate);
+  const studyAddBookBtn = document.getElementById('studyAddBookBtn');
+  if(studyAddBookBtn) studyAddBookBtn.addEventListener('click', ()=>{
+    const sel = document.getElementById('studyDraftBookSelect');
+    if(sel && sel.value && !studyDraftBooks.includes(sel.value)) studyDraftBooks.push(sel.value);
+    render();
+  });
+  document.querySelectorAll('[data-study-remove-book]').forEach(btn=> btn.addEventListener('click', ()=>{
+    studyDraftBooks = studyDraftBooks.filter(n=> n !== btn.dataset.studyRemoveBook); render();
+  }));
+  const studyDraftNameEl = document.getElementById('studyDraftName');
+  if(studyDraftNameEl) studyDraftNameEl.addEventListener('input', (e)=>{ studyDraftName = e.target.value; });
+  const studyCreateBtn = document.getElementById('studyCreateBtn');
+  if(studyCreateBtn) studyCreateBtn.addEventListener('click', ()=>{
+    if(!studyDraftBooks.length) return;
+    if(studyDraftNameEl) studyDraftNameEl.blur();
+    const fallback = studyDraftBooks.length === 1 ? studyDraftBooks[0] + ' study' : studyDraftBooks.join(', ');
+    const s = createStudy(studyDraftName.trim() || fallback, studyDraftBooks);
+    studyCreateOpen = false;
+    if(s){ studyOpenId = s.id; studyMapChapterKey = null; scrollAppToTop(); showToast('Study started. It has its own card on Today.', { tone:'good' }); }
+    render();
+  });
+  document.querySelectorAll('[data-open-study]').forEach(btn=> btn.addEventListener('click', ()=>{
+    readerOpen = false;
+    studyOpenId = btn.dataset.openStudy; studyMapChapterKey = null; scrollAppToTop(); render();
+  }));
+  const showArchivedStudiesBtn = document.getElementById('showArchivedStudiesBtn');
+  if(showArchivedStudiesBtn) showArchivedStudiesBtn.addEventListener('click', ()=>{ archivedStudiesOpen = !archivedStudiesOpen; render(); });
+  const studyBackBtn = document.getElementById('studyBackBtn');
+  if(studyBackBtn) studyBackBtn.addEventListener('click', ()=>{ studyOpenId = null; studyMapChapterKey = null; scrollAppToTop(); render(); });
+  const studyArchiveBtn = document.getElementById('studyArchiveBtn');
+  if(studyArchiveBtn) studyArchiveBtn.addEventListener('click', ()=>{
+    const s = studyById(studyOpenId); if(!s) return;
+    setStudyArchived(s.id, !s.archived);
+    showToast(s.archived ? 'Study finished. Your map stays here anytime.' : 'Study resumed.', { tone:'good' });
+  });
+  const studyDeleteBtn = document.getElementById('studyDeleteBtn');
+  if(studyDeleteBtn) studyDeleteBtn.addEventListener('click', ()=>{
+    const s = studyById(studyOpenId); if(!s) return;
+    customConfirm(`Delete "${s.name}" and its Book Map? Your reading history stays in the Log.`, { confirmLabel:'Delete study', danger:true }).then(ok=>{
+      if(!ok) return;
+      studyOpenId = null; deleteStudy(s.id);
+    });
+  });
+  document.querySelectorAll('[data-map-chapter]').forEach(btn=> btn.addEventListener('click', ()=>{
+    studyMapChapterKey = (studyMapChapterKey === btn.dataset.mapChapter) ? null : btn.dataset.mapChapter;
+    render();
+    const el = document.getElementById('mapCh-title');
+    if(el && studyMapChapterKey) el.focus();
+  }));
+  document.querySelectorAll('[data-map-field]').forEach(el=> el.addEventListener('input', (e)=>{
+    setStudyMapField(el.dataset.mapStudy, el.dataset.mapScope, el.dataset.mapKey, el.dataset.mapField, e.target.value);
+  }));
+
   // Quick notes — from a plan card (pre-linked to its book/chapter) or the toolbar (general).
   document.querySelectorAll('[data-add-note-book]').forEach(btn=>{
     btn.addEventListener('click', ()=> openQuickNote(btn.dataset.addNoteBook, btn.dataset.addNoteChapter));
@@ -7940,6 +8380,8 @@ if(typeof document !== 'undefined' && document.addEventListener){
       if(shouldShowGate() && authView === 'signup'){ forceShowGate = false; authView = 'login'; authError=''; authWizardError=''; render(); return; }
       if(notifPanelOpen){ notifPanelOpen = false; render(); return; }
       if(quickNoteOpen){ closeQuickNote(); return; }
+      if(studyCreateOpen){ studyCreateOpen = false; render(); return; }
+      if(studyOpenId && !readerOpen){ studyOpenId = null; studyMapChapterKey = null; render(); return; }
       if(extraReadingSheetOpen){ extraReadingSheetOpen = false; render(); return; }
       if(readerOpen){ readerOpen = false; render(); return; }
       if(activeDmUid){ closeDm(); render(); return; }
