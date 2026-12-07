@@ -781,6 +781,46 @@
   /* ---- Top strip (bell + theme toggle) — all that's left of the old full header, see
      renderTopStrip(). The title/stats/sync content that used to live here now lives in the
      Account tab instead. ---- */
+  /* ---- v36: cross references & threads ---- */
+  .verse-num{
+    background:none; border:none; padding:0 3px 0 1px; margin:0; cursor:pointer; font-family:inherit;
+    font-size:0.62em; font-weight:800; color:var(--accent); vertical-align:super; line-height:1;
+    border-radius:4px; position:relative;
+  }
+  .verse-num:hover{ background:var(--accent-soft); }
+  .verse-num.has-xref::after{
+    content:''; position:absolute; top:-3px; right:-3px; width:6px; height:6px; border-radius:50%;
+    background:var(--accent2, var(--accent));
+  }
+  .xref-modal{ width:min(480px, calc(100vw - 32px)) !important; text-align:left; max-height:88vh; display:flex; flex-direction:column; }
+  .xref-scroll{ overflow-y:auto; -webkit-overflow-scrolling:touch; flex:1; padding-right:2px; }
+  .xref-section{ padding:10px 0; border-top:1px solid var(--line); }
+  .xref-section:first-child{ border-top:none; padding-top:0; }
+  .xref-label{ font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-soft); margin-bottom:6px; }
+  .xref-optional{ font-weight:600; text-transform:none; letter-spacing:0; }
+  .xref-picked{ color:var(--accent); text-transform:none; letter-spacing:0; }
+  .xref-fixed{ font-weight:700; margin-bottom:8px; }
+  .xref-hint{ font-size:0.74rem; color:var(--ink-soft); margin:6px 0 0; }
+  .xref-selects{ display:flex; gap:6px; margin-bottom:8px; }
+  .xref-selects select{ flex:1; padding:7px 8px; border:1px solid var(--line); border-radius:8px; font-family:inherit; font-size:0.85rem; background:var(--card); color:var(--ink); }
+  .verse-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(34px, 1fr)); gap:5px; max-height:150px; overflow-y:auto; }
+  .verse-chip{ height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:0.78rem; font-weight:700; cursor:pointer; font-family:inherit; position:relative; }
+  .verse-chip.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .verse-chip.marked::after{ content:''; position:absolute; top:3px; right:3px; width:5px; height:5px; border-radius:50%; background:var(--accent2, var(--accent)); }
+  .xref-existing{ margin-top:10px; padding:10px; border-radius:10px; background:var(--accent-soft); }
+  .xref-line{ font-size:0.84rem; padding:4px 0; }
+  .xref-note{ font-size:0.84rem; font-style:italic; color:var(--ink-soft); margin-top:4px; line-height:1.5; }
+  .thread-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .thread-chip{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:5px 12px; font-size:0.8rem; font-weight:600; cursor:pointer; font-family:inherit; }
+  .thread-chip.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .thread-tag{ display:inline-block; font-size:0.68rem; font-weight:700; background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:1px; }
+  .xref-list{ display:flex; flex-direction:column; gap:10px; }
+  .xref-card{ border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--card); margin-bottom:8px; }
+  .xref-card-refs{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.9rem; }
+  .xref-ref-btn{ background:none; border:none; padding:0; color:var(--accent); font-weight:700; font-size:0.9rem; cursor:pointer; font-family:inherit; }
+  .xref-ref-btn:hover{ text-decoration:underline; }
+  .xref-arrow{ color:var(--ink-soft); }
+  .xref-preview{ font-size:0.84rem; line-height:1.55; margin-top:6px; padding-left:10px; border-left:2px solid var(--line); }
   /* ---- v35: card progress, plan rhythm, studies, book map ---- */
   .card-progress{ height:4px; border-radius:999px; background:var(--line); overflow:hidden; margin:6px 0 4px; }
   .card-progress span{ display:block; height:100%; background:var(--cat-color, var(--accent)); border-radius:999px; transition:width .6s var(--ease-out); }
@@ -1407,6 +1447,7 @@ function icon(name, size){
     flame: '<path d="M12 3.5c1 2.8 4.5 4.6 4.5 8.6a4.5 4.5 0 0 1-9 0c0-1.6.6-2.8 1.5-4 .3 1 .9 1.7 1.8 2.1-.3-2.4.3-4.9 1.2-6.7z"/>',
     cross: '<path d="M12 4v16M7 9h10"/>',
     mail: '<rect x="3.5" y="6" width="17" height="12.5" rx="2"/><path d="M4.5 7.5 12 13.5l7.5-6"/>',
+    link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/>',
     chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/>',
     auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" stroke-dasharray="0"/><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5z" fill="currentColor" stroke="none"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
@@ -1527,6 +1568,306 @@ function bibleHubSlug(book){
   return book.toLowerCase().replace(/ /g,'_');
 }
 
+/* ---------------- Bundled WEB Bible (v36) ----------------
+   web-bible.json holds the entire World English Bible (public domain): { books: { "Genesis":
+   [ [verse1, verse2, ...], ...chapters ] } }. Loaded once, on first need (reader, verse picker,
+   previews), then cached by the service worker so every later use is instant and offline. */
+let WEB_BIBLE = null;
+let webBiblePromise = null;
+function loadWebBible(){
+  if(WEB_BIBLE) return Promise.resolve(WEB_BIBLE);
+  if(typeof fetch === 'undefined') return Promise.reject(new Error('no fetch'));
+  if(!webBiblePromise){
+    webBiblePromise = fetch('web-bible.json')
+      .then(r=>{ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(d=>{
+        if(!d || !d.books || !d.books.Genesis) throw new Error('bad bundle');
+        WEB_BIBLE = d.books; return WEB_BIBLE;
+      })
+      .catch(err=>{ webBiblePromise = null; throw err; });
+  }
+  return webBiblePromise;
+}
+function webChapter(book, chapter){
+  const ch = WEB_BIBLE && WEB_BIBLE[book] && WEB_BIBLE[book][chapter-1];
+  return ch ? ch.map((t,i)=>({ v:i+1, t })) : null;
+}
+function verseCount(book, chapter){
+  const ch = WEB_BIBLE && WEB_BIBLE[book] && WEB_BIBLE[book][chapter-1];
+  return ch ? ch.length : 0;
+}
+function passageText(ref){
+  const ch = WEB_BIBLE && WEB_BIBLE[ref.b] && WEB_BIBLE[ref.b][ref.c-1];
+  if(!ch) return '';
+  const end = Math.min(ref.v2 || ref.v1, ch.length);
+  return ch.slice(ref.v1-1, end).join(' ');
+}
+
+/* ---------------- Cross references & threads (v36) ----------------
+   Your own reference library. Two kinds of entries, one list (state.xrefs):
+     - 'link':    passage A <-> passage B, with an optional note on why they speak to each other
+     - 'passage': a single passage, kept in one or more threads (no second verse required)
+   Threads (state.xthreads) are themes you name yourself. Entries store REFERENCES only
+   ({b,c,v1,v2}), never Bible text — tiny to sync and independent of translation; previews
+   come from the bundled WEB text. Links are bidirectional: either end shows the other. */
+function bookIndex(name){ return BOOK_LIBRARY.findIndex(b=>b.name===name); }
+function normalizeRef(r){
+  if(!r || typeof r !== 'object' || !chaptersFor(r.b)) return null;
+  const c = Number(r.c), v1 = Number(r.v1), v2 = r.v2 ? Number(r.v2) : null;
+  if(!(c >= 1 && c <= chaptersFor(r.b)) || !(v1 >= 1)) return null;
+  return { b:r.b, c, v1, v2: (v2 && v2 > v1) ? v2 : null };
+}
+function normalizeXref(x){
+  if(!x || typeof x !== 'object' || !x.id) return null;
+  const a = normalizeRef(x.a); if(!a) return null;
+  const kind = x.kind === 'link' ? 'link' : 'passage';
+  const b = kind === 'link' ? normalizeRef(x.b) : null;
+  if(kind === 'link' && !b) return null;
+  return { id:String(x.id), kind, a, b, note: typeof x.note === 'string' ? x.note.slice(0,1000) : '',
+    threads: Array.isArray(x.threads) ? x.threads.map(String) : [], ts: x.ts || Date.now() };
+}
+function normalizeThread(t){
+  if(!t || typeof t !== 'object' || !t.id || typeof t.name !== 'string' || !t.name.trim()) return null;
+  return { id:String(t.id), name:t.name.trim().slice(0,60), ts:t.ts || Date.now() };
+}
+function fmtRef(r){ return r ? `${r.b} ${r.c}:${r.v1}${r.v2 ? '–' + r.v2 : ''}` : ''; }
+function refSortKey(r){ return bookIndex(r.b) * 1e6 + r.c * 1e3 + r.v1; }
+function refCovers(r, book, ch, v){ return r && r.b === book && r.c === ch && v >= r.v1 && v <= (r.v2 || r.v1); }
+function refTouchesChapter(r, book, ch){ return r && r.b === book && r.c === ch; }
+function xrefsForVerse(book, ch, v){
+  return (state.xrefs||[]).filter(x=> refCovers(x.a, book, ch, v) || refCovers(x.b, book, ch, v));
+}
+function xrefsForChapter(book, ch){
+  return (state.xrefs||[]).filter(x=> refTouchesChapter(x.a, book, ch) || refTouchesChapter(x.b, book, ch));
+}
+function threadById(id){ return (state.xthreads||[]).find(t=>t.id===id); }
+function newXId(p){ return p + Math.random().toString(36).slice(2,8) + Date.now().toString(36); }
+function addXref(entry){
+  const x = normalizeXref(Object.assign({ id:newXId('x'), ts:Date.now() }, entry));
+  if(!x) return null;
+  if(!state.xrefs) state.xrefs = [];
+  state.xrefs.push(x); saveState(); return x;
+}
+function deleteXref(id){ state.xrefs = (state.xrefs||[]).filter(x=>x.id!==id); saveState(); render(); }
+function createThread(name){
+  const t = normalizeThread({ id:newXId('t'), name, ts:Date.now() });
+  if(!t) return null;
+  if(!state.xthreads) state.xthreads = [];
+  const existing = state.xthreads.find(x=> x.name.toLowerCase() === t.name.toLowerCase());
+  if(existing) return existing;
+  state.xthreads.push(t); saveState(); return t;
+}
+function deleteThread(id){
+  state.xthreads = (state.xthreads||[]).filter(t=>t.id!==id);
+  // Remove the thread tag everywhere; a lone passage that only existed for this thread goes too
+  // (it has no link and no other thread to live in). Links always survive.
+  state.xrefs = (state.xrefs||[]).map(x=> Object.assign({}, x, { threads: x.threads.filter(t=>t!==id) }))
+    .filter(x=> x.kind === 'link' || x.threads.length);
+  saveState(); render();
+}
+
+// Typed references: "jn 1 29", "John 1:29-31", "1 cor 13 4", "ps 23". Explicit abbreviations
+// first, then the first book (canonical order) whose squashed name starts with what was typed.
+const BOOK_ABBREV = {
+  jn:'John', jhn:'John', joh:'John', mt:'Matthew', mat:'Matthew', mk:'Mark', mrk:'Mark', lk:'Luke',
+  ps:'Psalms', psa:'Psalms', psalm:'Psalms', pss:'Psalms', jdg:'Judges', jdgs:'Judges', jas:'James',
+  php:'Philippians', phil:'Philippians', phm:'Philemon', philem:'Philemon', sos:'Song of Solomon',
+  ss:'Song of Solomon', song:'Song of Solomon', ecc:'Ecclesiastes', eccl:'Ecclesiastes', qoh:'Ecclesiastes',
+  jon:'Jonah', jnh:'Jonah', jos:'Joshua', josh:'Joshua', jl:'Joel', job:'Job', jud:'Jude', jude:'Jude',
+  ex:'Exodus', exo:'Exodus', lev:'Leviticus', nu:'Numbers', num:'Numbers', dt:'Deuteronomy', deut:'Deuteronomy',
+  ezk:'Ezekiel', eze:'Ezekiel', ezek:'Ezekiel', hab:'Habakkuk', zep:'Zephaniah', zeph:'Zephaniah',
+  hag:'Haggai', zec:'Zechariah', zech:'Zechariah', mal:'Malachi', rev:'Revelation', re:'Revelation',
+  jm:'James', pr:'Proverbs', prov:'Proverbs', is:'Isaiah', isa:'Isaiah', jer:'Jeremiah', lam:'Lamentations',
+  am:'Amos', ob:'Obadiah', mic:'Micah', nah:'Nahum', ti:'Titus', tit:'Titus', heb:'Hebrews', ro:'Romans', rom:'Romans'
+};
+function matchBookName(prefix, num){
+  const typed = (num || '') + prefix;
+  if(BOOK_ABBREV[prefix]){
+    const base = BOOK_ABBREV[prefix];
+    if(!num) return base;
+    const numbered = BOOK_LIBRARY.find(b=> b.name === num + ' ' + base);
+    if(numbered) return numbered.name;
+  }
+  const squash = n=> n.toLowerCase().replace(/\s+/g,'');
+  const hit = BOOK_LIBRARY.find(b=> squash(b.name).startsWith(typed));
+  return hit ? hit.name : null;
+}
+function parseRefInput(text){
+  const s = (text||'').toLowerCase().trim();
+  const m = s.match(/^([123])?\s*([a-z]+)\.?\s*(\d+)?(?:\s*[:. ]\s*(\d+))?(?:\s*[-–]\s*(\d+))?\s*$/);
+  if(!m) return null;
+  const book = matchBookName(m[2], m[1]);
+  if(!book) return null;
+  const c = Number(m[3] || 1), v1 = Number(m[4] || 1), v2 = m[5] ? Number(m[5]) : null;
+  return normalizeRef({ b:book, c, v1, v2 });
+}
+
+/* ---------------- Link / thread window (v36) ---------------- */
+let xrefModalOpen = false;
+let xrefDraft = null;
+let lastRenderedXrefModalOpen = false;
+function blankXrefDraft(){
+  return { fromB:'Genesis', fromC:1, fromV1:null, fromV2:null, lockedFrom:false,
+           toB:'', toC:1, toV1:null, toV2:null, toText:'', note:'', threads:[], newThread:'' };
+}
+function openXrefModal(opts){
+  opts = opts || {};
+  xrefDraft = blankXrefDraft();
+  if(opts.book){ xrefDraft.fromB = opts.book; xrefDraft.fromC = Number(opts.chapter)||1; xrefDraft.lockedFrom = true; }
+  if(opts.verse) xrefDraft.fromV1 = Number(opts.verse);
+  if(opts.thread) xrefDraft.threads = [opts.thread];
+  xrefModalOpen = true;
+  render();
+  if(!WEB_BIBLE) loadWebBible().then(()=> render()).catch(()=> render());
+}
+function closeXrefModal(){ xrefModalOpen = false; xrefDraft = null; render(); }
+function pickVerse(side, n){
+  const d = xrefDraft; const k1 = side + 'V1', k2 = side + 'V2';
+  if(d[k1] === null){ d[k1] = n; d[k2] = null; }
+  else if(d[k2] === null && n > d[k1]){ d[k2] = n; }
+  else if(d[k2] === null && n === d[k1]){ d[k1] = null; }
+  else { d[k1] = n; d[k2] = null; }
+}
+function verseGridHtml(side, book, ch, v1, v2){
+  if(!book) return '';
+  const n = verseCount(book, ch);
+  if(!n) return `<p class="xref-hint">${WEB_BIBLE ? 'No verses found.' : 'Loading verses…'}</p>`;
+  const chips = [];
+  for(let v=1; v<=n; v++){
+    const on = v1 !== null && v >= v1 && v <= (v2 || v1);
+    const marked = xrefsForVerse(book, ch, v).length > 0;
+    chips.push(`<button type="button" class="verse-chip ${on?'on':''} ${marked?'marked':''}" data-xref-pick="${side}|${v}">${v}</button>`);
+  }
+  return `<div class="verse-grid">${chips.join('')}</div>
+    <p class="xref-hint">Tap one verse, or a second verse to make a range.</p>`;
+}
+function bookChapterSelects(side, book, ch, allowEmpty){
+  return `
+    <div class="xref-selects">
+      <select id="xref-${side}-book" data-xref-book="${side}">
+        ${allowEmpty ? `<option value="" ${!book?'selected':''}>Choose a book…</option>` : ''}
+        ${BOOK_LIBRARY.map(b=>`<option value="${escapeHtml(b.name)}" ${b.name===book?'selected':''}>${escapeHtml(b.name)}</option>`).join('')}
+      </select>
+      ${book ? `<select id="xref-${side}-ch" data-xref-ch="${side}">
+        ${Array.from({length: chaptersFor(book)}, (_,i)=>`<option value="${i+1}" ${i+1===ch?'selected':''}>Chapter ${i+1}</option>`).join('')}
+      </select>` : ''}
+    </div>`;
+}
+function draftFromRef(){ const d = xrefDraft; return d.fromV1 ? normalizeRef({ b:d.fromB, c:d.fromC, v1:d.fromV1, v2:d.fromV2 }) : null; }
+function draftToRef(){ const d = xrefDraft; return (d.toB && d.toV1) ? normalizeRef({ b:d.toB, c:d.toC, v1:d.toV1, v2:d.toV2 }) : null; }
+function xrefEntryLine(x, focus){
+  // Shows the OTHER side when we're focused on one passage; both sides otherwise.
+  const other = focus && x.kind === 'link' ? (refCovers(x.a, focus.b, focus.c, focus.v) ? x.b : x.a) : null;
+  const label = x.kind === 'link'
+    ? (other ? `&harr; ${fmtRef(other)}` : `${fmtRef(x.a)} &harr; ${fmtRef(x.b)}`)
+    : `${fmtRef(x.a)}`;
+  const tags = x.threads.map(id=> threadById(id)).filter(Boolean).map(t=>`<span class="thread-tag">${escapeHtml(t.name)}</span>`).join('');
+  return `<div class="xref-line"><strong>${label}</strong>${tags}${x.note ? `<div class="xref-note">${escapeHtml(x.note)}</div>` : ''}</div>`;
+}
+function renderXrefModal(){
+  if(!xrefModalOpen || !xrefDraft){ lastRenderedXrefModalOpen = false; return ''; }
+  const isNew = !lastRenderedXrefModalOpen;
+  lastRenderedXrefModalOpen = true;
+  const d = xrefDraft;
+  const fromRef = draftFromRef();
+  const toRef = draftToRef();
+  const existing = fromRef ? xrefsForVerse(fromRef.b, fromRef.c, fromRef.v1) : [];
+  const threads = state.xthreads || [];
+  const canSave = fromRef && (toRef || d.threads.length);
+  const saveLabel = toRef ? 'Save link' : 'Add to thread';
+  const parsedTo = d.toText.trim() ? parseRefInput(d.toText) : null;
+  return `
+    <div id="xrefBackdrop" class="dialog-backdrop ${isNew?'overlay-animate':''}"></div>
+    <div class="dialog-card xref-modal ${isNew?'overlay-animate':''}" role="dialog" aria-modal="true">
+      <div class="sheet-header" style="margin-bottom:8px;">
+        <h3 style="margin:0;">${icon('link',16)} Link or thread a passage</h3>
+        <button type="button" class="sheet-close-btn" id="xrefCloseBtn" aria-label="Close">${icon('close',18)}</button>
+      </div>
+      <div class="xref-scroll">
+        <div class="xref-section">
+          <div class="xref-label">From${fromRef ? ` &middot; <span class="xref-picked">${fmtRef(fromRef)}</span>` : ''}</div>
+          ${d.lockedFrom ? `<div class="xref-fixed">${escapeHtml(d.fromB)} ${d.fromC}</div>` : bookChapterSelects('from', d.fromB, d.fromC, false)}
+          ${verseGridHtml('from', d.fromB, d.fromC, d.fromV1, d.fromV2)}
+          ${existing.length ? `<div class="xref-existing"><div class="xref-label">Already connected to ${fmtRef(fromRef)}</div>${existing.map(x=> xrefEntryLine(x, { b:fromRef.b, c:fromRef.c, v:fromRef.v1 })).join('')}</div>` : ''}
+        </div>
+        <div class="xref-section">
+          <div class="xref-label">Link to <span class="xref-optional">(optional)</span>${toRef ? ` &middot; <span class="xref-picked">${fmtRef(toRef)}</span>` : ''}</div>
+          <input type="text" id="xrefToText" class="map-input" placeholder='Type a reference, e.g. "jn 1 29" or "Romans 8:28-30"' value="${escapeHtml(d.toText)}" autocomplete="off">
+          ${d.toText.trim() ? `<p class="xref-hint">${parsedTo ? `Found <strong>${fmtRef(parsedTo)}</strong> <button type="button" class="btn small" id="xrefUseTypedBtn">Use this</button>` : "Couldn't read that reference yet."}</p>` : ''}
+          ${bookChapterSelects('to', d.toB, d.toC, true)}
+          ${d.toB ? verseGridHtml('to', d.toB, d.toC, d.toV1, d.toV2) : ''}
+        </div>
+        <div class="xref-section">
+          <div class="xref-label">${toRef ? 'Why they speak to each other' : 'Note'} <span class="xref-optional">(optional)</span></div>
+          <textarea id="xrefNote" class="map-input" rows="2" placeholder="${toRef ? 'e.g. God will provide the lamb' : 'What this passage means to the thread'}">${escapeHtml(d.note)}</textarea>
+        </div>
+        <div class="xref-section">
+          <div class="xref-label">Threads ${toRef ? '<span class="xref-optional">(optional)</span>' : '<span class="xref-optional">(pick at least one)</span>'}</div>
+          <div class="thread-chips">
+            ${threads.map(t=>`<button type="button" class="thread-chip ${d.threads.includes(t.id)?'on':''}" data-xref-thread="${t.id}">${escapeHtml(t.name)}</button>`).join('')}
+          </div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <input type="text" id="xrefNewThread" class="map-input" style="margin:0;" placeholder="New thread, e.g. The Lamb" value="${escapeHtml(d.newThread)}">
+            <button type="button" class="btn small" id="xrefAddThreadBtn">Add</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn primary" id="xrefSaveBtn" style="width:100%; margin-top:10px;" ${canSave?'':'disabled'}>${saveLabel}</button>
+      ${!fromRef ? '<p class="xref-hint" style="text-align:center;">Pick a starting verse above.</p>' : (!canSave ? '<p class="xref-hint" style="text-align:center;">Link it to another passage, or add it to a thread.</p>' : '')}
+    </div>`;
+}
+
+/* ---------------- Cross References page (v36) ---------------- */
+let xrefFilterThread = 'all';
+let xrefSearch = '';
+function renderXrefsPage(){
+  if(!WEB_BIBLE) loadWebBible().then(()=> render()).catch(()=>{});
+  const all = (state.xrefs||[]).slice();
+  const threads = state.xthreads || [];
+  const q = xrefSearch.trim().toLowerCase();
+  let list = xrefFilterThread === 'all' ? all : all.filter(x=> x.threads.includes(xrefFilterThread));
+  if(q) list = list.filter(x=>
+    fmtRef(x.a).toLowerCase().includes(q) || (x.b && fmtRef(x.b).toLowerCase().includes(q)) ||
+    (x.note||'').toLowerCase().includes(q) ||
+    x.threads.some(id=>{ const t = threadById(id); return t && t.name.toLowerCase().includes(q); }));
+  list.sort((p,r)=> refSortKey(p.a) - refSortKey(r.a));
+  const activeThread = xrefFilterThread !== 'all' ? threadById(xrefFilterThread) : null;
+  const preview = r=>{ const t = passageText(r); return t ? `<div class="xref-preview">${escapeHtml(t.length > 220 ? t.slice(0,220) + '…' : t)}</div>` : ''; };
+  const cards = list.map(x=>`
+    <div class="xref-card">
+      <div class="xref-card-refs">
+        <button type="button" class="xref-ref-btn" data-xref-read="${escapeHtml(x.a.b)}|${x.a.c}">${fmtRef(x.a)}</button>
+        ${x.kind === 'link' ? `<span class="xref-arrow">&harr;</span><button type="button" class="xref-ref-btn" data-xref-read="${escapeHtml(x.b.b)}|${x.b.c}">${fmtRef(x.b)}</button>` : ''}
+        <button type="button" class="msg-action-btn" data-xref-delete="${x.id}" style="margin-left:auto;" aria-label="Delete">${icon('trash',13)}</button>
+      </div>
+      ${preview(x.a)}
+      ${x.kind === 'link' ? preview(x.b) : ''}
+      ${x.note ? `<div class="xref-note">${escapeHtml(x.note)}</div>` : ''}
+      ${x.threads.length ? `<div style="margin-top:6px;">${x.threads.map(id=> threadById(id)).filter(Boolean).map(t=>`<span class="thread-tag">${escapeHtml(t.name)}</span>`).join('')}</div>` : ''}
+    </div>`).join('');
+  return `
+    <div class="settings-box" style="max-width:none;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h3 style="margin:0;">${icon('link',16)} Cross references</h3>
+        <span style="font-size:0.8rem; color:var(--ink-soft);">${all.filter(x=>x.kind==='link').length} links &middot; ${threads.length} threads</span>
+        <button class="btn small primary" id="xrefNewBtn" style="margin-left:auto;">${icon('plus',13)} New</button>
+      </div>
+      <input type="text" id="xrefSearchInput" class="map-input" style="margin:12px 0 10px;" placeholder="Search references, notes, or threads…" value="${escapeHtml(xrefSearch)}">
+      <div class="thread-chips">
+        <button type="button" class="thread-chip ${xrefFilterThread==='all'?'on':''}" data-xref-filter="all">All (${all.length})</button>
+        ${threads.map(t=>`<button type="button" class="thread-chip ${xrefFilterThread===t.id?'on':''}" data-xref-filter="${t.id}">${escapeHtml(t.name)} (${all.filter(x=>x.threads.includes(t.id)).length})</button>`).join('')}
+      </div>
+      ${activeThread ? `
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn small" id="xrefAddToThreadBtn" data-thread="${activeThread.id}">${icon('plus',13)} Add a passage to ${escapeHtml(activeThread.name)}</button>
+          <button class="btn small danger" id="xrefDeleteThreadBtn" data-thread="${activeThread.id}">Delete thread</button>
+        </div>` : ''}
+    </div>
+    ${list.length ? `<div class="xref-list">${cards}</div>` : emptyState('link', all.length
+      ? 'Nothing matches that yet.'
+      : 'Your reference library starts here. Link verses that speak to each other, or collect passages into threads. Tap the link icon on any reading card, or any verse number in the reader.')}`;
+}
+
 /* ---------------- In-app Bible reader (World English Bible, public domain) ----------------
    Chapter text comes from bible-api.com (?translation=web), cached two ways: an in-memory map
    for this session, and localStorage (best-effort, quota-guarded) so previously-read chapters
@@ -1549,6 +1890,12 @@ function openInAppReader(book, chapter){
   readerOpen = true; readerBook = book; readerChapter = chapter;
   readerError = ''; readerVerses = null; readerNoteText = '';
   scrollAppToTop();
+  // v36: the whole WEB Bible ships with the app (web-bible.json) — instant and offline. The
+  // per-chapter bible-api.com fetch below survives only as a fallback if the bundle can't load.
+  if(WEB_BIBLE){
+    const rows = webChapter(book, chapter);
+    if(rows){ readerVerses = rows; readerLoading = false; render(); return; }
+  }
   const key = readerCacheKey(book, chapter);
   if(readerMemCache[key]){ readerVerses = readerMemCache[key]; readerLoading = false; render(); return; }
   let cached = null;
@@ -1557,6 +1904,13 @@ function openInAppReader(book, chapter){
     readerMemCache[key] = cached; readerVerses = cached; readerLoading = false; render(); return;
   }
   readerLoading = true; render();
+  loadWebBible().then(()=>{
+    const rows = webChapter(book, chapter);
+    if(!rows) throw new Error('missing');
+    if(readerBook === book && readerChapter === chapter){ readerVerses = rows; readerLoading = false; render(); }
+  }).catch(()=> fetchChapterFromApi(book, chapter, key));
+}
+function fetchChapterFromApi(book, chapter, key){
   fetch('https://bible-api.com/' + encodeURIComponent(book + ' ' + chapter) + '?translation=web')
     .then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
     .then(data=>{
@@ -1596,8 +1950,31 @@ function renderReadingPage(){
   let scriptureHtml;
   if(readerLoading) scriptureHtml = `<div style="padding:20px 0;">${skeletonCardListHtml(2)}</div>`;
   else if(readerError) scriptureHtml = `<div class="auth-error">${escapeHtml(readerError)}</div><button class="btn" id="readerRetryBtn">Try again</button>`;
-  else scriptureHtml = `<div class="reader-text">${(readerVerses||[]).map(v=>`<span class="reader-verse"><sup>${v.v}</sup>${escapeHtml(v.t)} </span>`).join('')}</div>
-    <p class="reader-attrib">World English Bible &mdash; public domain.</p>`;
+  else scriptureHtml = `<div class="reader-text">${(readerVerses||[]).map(v=>{
+      const marked = xrefsForVerse(readerBook, readerChapter, v.v).length > 0;
+      return `<span class="reader-verse"><button type="button" class="verse-num ${marked?'has-xref':''}" data-xref-verse="${v.v}" title="${marked ? 'See connections, or link this verse' : 'Link this verse or add it to a thread'}">${v.v}</button>${escapeHtml(v.t)} </span>`;
+    }).join('')}</div>
+    <p class="reader-attrib">World English Bible &mdash; public domain. Tap a verse number to link it or add it to a thread.</p>`;
+  const chapterXrefs = xrefsForChapter(readerBook, readerChapter)
+    .sort((p,r)=> (refTouchesChapter(p.a, readerBook, readerChapter) ? p.a.v1 : p.b.v1) - (refTouchesChapter(r.a, readerBook, readerChapter) ? r.a.v1 : r.b.v1));
+  const connectionsHtml = chapterXrefs.length ? `
+      <div class="settings-box" style="max-width:none;">
+        <h3>${icon('link',16)} Your connections in ${escapeHtml(readerBook)} ${readerChapter}</h3>
+        ${chapterXrefs.map(x=>{
+          const here = refTouchesChapter(x.a, readerBook, readerChapter) ? x.a : x.b;
+          const there = x.kind === 'link' ? (here === x.a ? x.b : x.a) : null;
+          const tags = x.threads.map(id=> threadById(id)).filter(Boolean).map(t=>`<span class="thread-tag">${escapeHtml(t.name)}</span>`).join('');
+          return `<div class="xref-card">
+            <div class="xref-card-refs">
+              <strong>${fmtRef(here)}</strong>
+              ${there ? `<span class="xref-arrow">&harr;</span><button type="button" class="xref-ref-btn" data-xref-read="${escapeHtml(there.b)}|${there.c}">${fmtRef(there)}</button>` : ''}
+              ${tags}
+            </div>
+            ${there && passageText(there) ? `<div class="xref-preview">${escapeHtml(passageText(there).slice(0,220))}</div>` : ''}
+            ${x.note ? `<div class="xref-note">${escapeHtml(x.note)}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>` : '';
 
   const completionHtml = loggedComplete
     ? `<span class="status-pill complete">&#10003; Logged complete</span>`
@@ -1616,6 +1993,7 @@ function renderReadingPage(){
           <button class="btn small back-btn" id="readerBackBtn">${icon('back',16)} Back</button>
           <h3 style="margin:0; font-size:1.25rem;">${escapeHtml(readerBook)} ${readerChapter}</h3>
           <div style="margin-left:auto; display:flex; gap:6px;">
+            <button class="btn small" data-xref-open-book="${escapeHtml(readerBook)}" data-xref-open-chapter="${readerChapter}" title="Link or thread a verse">${icon('link',14)}</button>
             <button class="btn small" id="readerPrevBtn" ${readerChapter<=1?'disabled':''}>${icon('back',14)}</button>
             <button class="btn small" id="readerNextBtn" ${readerChapter>=maxCh?'disabled':''}><span style="display:inline-block; transform:rotate(180deg); line-height:0;">${icon('back',14)}</span></button>
           </div>
@@ -1625,6 +2003,8 @@ function renderReadingPage(){
           ${completionHtml}
         </div>
       </div>
+
+      ${connectionsHtml}
 
       ${renderReaderStudyMap()}
 
@@ -1903,7 +2283,7 @@ function defaultState(){
   return {
     cursors:{}, cycles:{}, log:[], plan:null, journal:[], readingApp:'biblegateway',
     memorization:[], extraLog:[], checkins:[], groupSessionsDone:{},
-    dailyReminder:{ enabled:false, hour:7 }, studies:[],
+    dailyReminder:{ enabled:false, hour:7 }, studies:[], xrefs:[], xthreads:[],
     profile:{ displayName:'', bio:'', color: COLOR_PALETTE[0], photo:'', aboutMe:'', location:'', favoriteSong:'', lifeVerse:'', visibility:'friends' }
   };
 }
@@ -1950,6 +2330,8 @@ function normalizeState(d){
     groupSessionsDone: (d.groupSessionsDone && typeof d.groupSessionsDone === 'object') ? d.groupSessionsDone : {},
     dailyReminder: (dr && typeof dr === 'object') ? { enabled: !!dr.enabled, hour: Number(dr.hour) || 7 } : { enabled:false, hour:7 },
     studies: Array.isArray(d.studies) ? d.studies.map(normalizeStudy).filter(Boolean) : [],
+    xrefs: Array.isArray(d.xrefs) ? d.xrefs.map(normalizeXref).filter(Boolean) : [],
+    xthreads: Array.isArray(d.xthreads) ? d.xthreads.map(normalizeThread).filter(Boolean) : [],
     profile: sanitizeProfile(d.profile)
   };
 }
@@ -4748,6 +5130,7 @@ function render(){
     activeTab==='log' ? renderLog() :
     activeTab==='journal' ? renderJournal() :
     activeTab==='memorize' ? renderMemorize() :
+    activeTab==='xrefs' ? renderXrefsPage() :
     activeTab==='dashboard' ? renderDashboard() :
     activeTab==='community' ? renderCommunity() :
     activeTab==='account' ? renderAccountTab() : ''
@@ -4785,6 +5168,7 @@ function render(){
       <button type="button" class="fab-add-post" id="openPostComposerBtn" aria-label="New update">${icon('plus',24)}</button>` : ''}
     ${(!ownProfileOpen && activeTab==='today') ? `
       <button type="button" class="fab-add-post" id="openExtraSheetBtn" aria-label="Log extra reading" title="Log reading outside your plan">${icon('plus',24)}</button>` : ''}
+    ${renderXrefModal()}
     ${renderIntroOverlay()}
   `;
   attachEvents();
@@ -5226,8 +5610,8 @@ function renderNotifPanel(){
 // The 'account' tab id is kept for stability, but it's labeled Settings now — profile editing
 // moved out of it (behind the header avatar), leaving pure app configuration behind.
 const MAIN_TABS = [['today','Today','home'],['journal','Journal','notebook'],['dashboard','Dashboard','chart'],['community','Community','users']];
-const MORE_TABS = [['log','Log','calendar'],['memorize','Memorize','bookmark'],['account','Settings','gear']];
-const ALL_TABS = [['today','Today','home'],['journal','Journal','notebook'],['dashboard','Dashboard','chart'],['community','Community','users'],['log','Log','calendar'],['memorize','Memorize','bookmark'],['account','Settings','gear']];
+const MORE_TABS = [['log','Log','calendar'],['xrefs','Cross refs','link'],['memorize','Memorize','bookmark'],['account','Settings','gear']];
+const ALL_TABS = [['today','Today','home'],['journal','Journal','notebook'],['dashboard','Dashboard','chart'],['community','Community','users'],['log','Log','calendar'],['xrefs','Cross refs','link'],['memorize','Memorize','bookmark'],['account','Settings','gear']];
 
 // Desktop's persistent left nav — replaces the old flat top text-tab row. Fixed to the left edge
 // above the mobile breakpoint (see the .desktop-nav media queries), with #app shifted over to make
@@ -5571,6 +5955,7 @@ function renderTrackCard(cat){
           <button class="btn" data-read-book="${due.book}" data-read-chapter="${due.chapter}">${state.readingApp==='cultivate' ? 'Read here' : 'Read in ' + READING_APPS[state.readingApp].label} &rarr;</button>
           <button class="btn primary" data-action="complete" data-cat="${cat.id}">Mark complete</button>
           <button class="btn small" data-add-note-book="${due.book}" data-add-note-chapter="${due.chapter}">${icon('pencil',13)} Add note</button>
+          <button class="btn small" data-xref-open-book="${due.book}" data-xref-open-chapter="${due.chapter}" title="Link or thread a verse from ${due.book} ${due.chapter}">${icon('link',13)} Link</button>
           <button class="btn" data-action="skip" data-cat="${cat.id}">Skip &rarr; next time</button>
           ${lastLogEntry(cat.id) ? `<button class="btn small" data-action="undo" data-cat="${cat.id}">Undo last</button>` : ''}
           ${cat.isStudy ? `<button class="btn small" data-open-study="${cat.studyId}">${icon('scroll',13)} Book map</button>` : ''}
@@ -7775,6 +8160,100 @@ function attachEvents(){
     setStudyMapField(el.dataset.mapStudy, el.dataset.mapScope, el.dataset.mapKey, el.dataset.mapField, e.target.value);
   }));
 
+  // ---- Cross references & threads (v36) ----
+  document.querySelectorAll('[data-xref-open-book]').forEach(btn=> btn.addEventListener('click', ()=>
+    openXrefModal({ book: btn.dataset.xrefOpenBook, chapter: btn.dataset.xrefOpenChapter })));
+  document.querySelectorAll('[data-xref-verse]').forEach(btn=> btn.addEventListener('click', ()=>
+    openXrefModal({ book: readerBook, chapter: readerChapter, verse: btn.dataset.xrefVerse })));
+  document.querySelectorAll('[data-xref-read]').forEach(btn=> btn.addEventListener('click', ()=>{
+    const [b, c] = btn.dataset.xrefRead.split('|');
+    xrefModalOpen = false; xrefDraft = null;
+    openInAppReader(b, Number(c));
+  }));
+  if(xrefModalOpen && xrefDraft){
+    const d = xrefDraft;
+    const xrefCloseBtn = document.getElementById('xrefCloseBtn');
+    if(xrefCloseBtn) xrefCloseBtn.addEventListener('click', closeXrefModal);
+    const xrefBackdrop = document.getElementById('xrefBackdrop');
+    if(xrefBackdrop) xrefBackdrop.addEventListener('click', closeXrefModal);
+    document.querySelectorAll('[data-xref-pick]').forEach(btn=> btn.addEventListener('click', ()=>{
+      const [side, v] = btn.dataset.xrefPick.split('|');
+      pickVerse(side, Number(v)); render();
+    }));
+    document.querySelectorAll('[data-xref-book]').forEach(sel=> sel.addEventListener('change', (e)=>{
+      const side = sel.dataset.xrefBook;
+      d[side + 'B'] = e.target.value; d[side + 'C'] = 1; d[side + 'V1'] = null; d[side + 'V2'] = null;
+      if(side === 'to') d.toText = '';
+      render();
+    }));
+    document.querySelectorAll('[data-xref-ch]').forEach(sel=> sel.addEventListener('change', (e)=>{
+      const side = sel.dataset.xrefCh;
+      d[side + 'C'] = Number(e.target.value) || 1; d[side + 'V1'] = null; d[side + 'V2'] = null;
+      render();
+    }));
+    const xrefToText = document.getElementById('xrefToText');
+    if(xrefToText) xrefToText.addEventListener('input', (e)=>{ d.toText = e.target.value; render(); });
+    if(xrefToText) xrefToText.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ e.preventDefault(); const r = parseRefInput(d.toText); if(r){ d.toB=r.b; d.toC=r.c; d.toV1=r.v1; d.toV2=r.v2; d.toText=''; xrefToText.blur(); render(); } }
+    });
+    const xrefUseTypedBtn = document.getElementById('xrefUseTypedBtn');
+    if(xrefUseTypedBtn) xrefUseTypedBtn.addEventListener('click', ()=>{
+      const r = parseRefInput(d.toText);
+      if(r){ d.toB=r.b; d.toC=r.c; d.toV1=r.v1; d.toV2=r.v2; d.toText=''; render(); }
+    });
+    const xrefNote = document.getElementById('xrefNote');
+    if(xrefNote) xrefNote.addEventListener('input', (e)=>{ d.note = e.target.value; });
+    document.querySelectorAll('[data-xref-thread]').forEach(btn=> btn.addEventListener('click', ()=>{
+      const id = btn.dataset.xrefThread;
+      d.threads = d.threads.includes(id) ? d.threads.filter(t=>t!==id) : d.threads.concat([id]);
+      render();
+    }));
+    const xrefNewThread = document.getElementById('xrefNewThread');
+    const addTypedThread = ()=>{
+      const t = createThread(d.newThread);
+      if(t && !d.threads.includes(t.id)) d.threads.push(t.id);
+      d.newThread = '';
+      if(xrefNewThread) xrefNewThread.blur();
+      render();
+    };
+    if(xrefNewThread){
+      xrefNewThread.addEventListener('input', (e)=>{ d.newThread = e.target.value; });
+      xrefNewThread.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); addTypedThread(); } });
+    }
+    const xrefAddThreadBtn = document.getElementById('xrefAddThreadBtn');
+    if(xrefAddThreadBtn) xrefAddThreadBtn.addEventListener('click', addTypedThread);
+    const xrefSaveBtn = document.getElementById('xrefSaveBtn');
+    if(xrefSaveBtn) xrefSaveBtn.addEventListener('click', ()=>{
+      const a = draftFromRef(); const b = draftToRef();
+      if(!a || (!b && !d.threads.length)) return;
+      if(xrefNote) xrefNote.blur();
+      const saved = addXref({ kind: b ? 'link' : 'passage', a, b, note: d.note.trim(), threads: d.threads.slice() });
+      xrefModalOpen = false; xrefDraft = null;
+      if(saved){
+        hapticTap('Light');
+        showToast(b ? `Linked ${fmtRef(a)} ↔ ${fmtRef(b)}` : `Added ${fmtRef(a)} to ${saved.threads.map(id=> (threadById(id)||{}).name).filter(Boolean).join(', ')}`, { tone:'good' });
+      }
+      render();
+    });
+  }
+  const xrefNewBtn = document.getElementById('xrefNewBtn');
+  if(xrefNewBtn) xrefNewBtn.addEventListener('click', ()=> openXrefModal({}));
+  const xrefAddToThreadBtn = document.getElementById('xrefAddToThreadBtn');
+  if(xrefAddToThreadBtn) xrefAddToThreadBtn.addEventListener('click', ()=> openXrefModal({ thread: xrefAddToThreadBtn.dataset.thread }));
+  const xrefSearchInput = document.getElementById('xrefSearchInput');
+  if(xrefSearchInput) xrefSearchInput.addEventListener('input', (e)=>{ xrefSearch = e.target.value; render(); });
+  document.querySelectorAll('[data-xref-filter]').forEach(btn=> btn.addEventListener('click', ()=>{ xrefFilterThread = btn.dataset.xrefFilter; render(); }));
+  document.querySelectorAll('[data-xref-delete]').forEach(btn=> btn.addEventListener('click', ()=>{
+    customConfirm('Delete this entry from your reference library?', { confirmLabel:'Delete', danger:true }).then(ok=>{ if(ok) deleteXref(btn.dataset.xrefDelete); });
+  }));
+  const xrefDeleteThreadBtn = document.getElementById('xrefDeleteThreadBtn');
+  if(xrefDeleteThreadBtn) xrefDeleteThreadBtn.addEventListener('click', ()=>{
+    const t = threadById(xrefDeleteThreadBtn.dataset.thread); if(!t) return;
+    customConfirm(`Delete the thread "${t.name}"? Links stay in your library; passages that were only in this thread are removed.`, { confirmLabel:'Delete thread', danger:true }).then(ok=>{
+      if(ok){ xrefFilterThread = 'all'; deleteThread(t.id); }
+    });
+  });
+
   // Quick notes — from a plan card (pre-linked to its book/chapter) or the toolbar (general).
   document.querySelectorAll('[data-add-note-book]').forEach(btn=>{
     btn.addEventListener('click', ()=> openQuickNote(btn.dataset.addNoteBook, btn.dataset.addNoteChapter));
@@ -8379,6 +8858,7 @@ if(typeof document !== 'undefined' && document.addEventListener){
       if(groupCreateOpen){ groupCreateOpen = false; render(); return; }
       if(shouldShowGate() && authView === 'signup'){ forceShowGate = false; authView = 'login'; authError=''; authWizardError=''; render(); return; }
       if(notifPanelOpen){ notifPanelOpen = false; render(); return; }
+      if(xrefModalOpen){ closeXrefModal(); return; }
       if(quickNoteOpen){ closeQuickNote(); return; }
       if(studyCreateOpen){ studyCreateOpen = false; render(); return; }
       if(studyOpenId && !readerOpen){ studyOpenId = null; studyMapChapterKey = null; render(); return; }
