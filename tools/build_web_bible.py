@@ -12,7 +12,27 @@ file the app loads on demand:
 It checks every book's chapter count against the app's own book list and stops loudly if
 anything is missing, so a bad download can never ship.
 """
-import json, os, re, sys, urllib.request
+import json, os, re, subprocess, sys, time, urllib.request
+
+def download(url):
+    """Fetch with retries. macOS's system Python sometimes times out on HTTPS handshakes, so
+    each attempt tries Python first, then the system curl (which uses macOS's own networking)."""
+    last = None
+    for attempt in range(1, 5):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                return r.read().decode("utf-8")
+        except Exception as e:
+            last = e
+        try:
+            out = subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "60", url],
+                                 capture_output=True, check=True)
+            return out.stdout.decode("utf-8")
+        except Exception as e:
+            last = e
+        print(f"    retrying ({attempt}/4)…")
+        time.sleep(2 * attempt)
+    sys.exit(f"STOP: couldn't download {url}\n  ({last})\nCheck your internet connection and run the script again. Nothing was written.")
 
 BOOKS = [
     ("Genesis",50),("Exodus",40),("Leviticus",27),("Numbers",36),("Deuteronomy",34),("Joshua",24),
@@ -36,8 +56,7 @@ def main():
     total_verses = 0
     for name, expected_chapters in BOOKS:
         slug = name.lower().replace(" ", "")
-        with urllib.request.urlopen(SOURCE.format(slug), timeout=60) as r:
-            items = json.loads(r.read().decode("utf-8"))
+        items = json.loads(download(SOURCE.format(slug)))
         chapters = {}
         for it in items:
             ch, vs, val = it.get("chapterNumber"), it.get("verseNumber"), it.get("value")

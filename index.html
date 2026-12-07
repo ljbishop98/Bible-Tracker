@@ -1574,6 +1574,7 @@ function bibleHubSlug(book){
    previews), then cached by the service worker so every later use is instant and offline. */
 let WEB_BIBLE = null;
 let webBiblePromise = null;
+let webBibleFailed = false; // set if web-bible.json couldn't load — UI falls back to typed verse numbers
 function loadWebBible(){
   if(WEB_BIBLE) return Promise.resolve(WEB_BIBLE);
   if(typeof fetch === 'undefined') return Promise.reject(new Error('no fetch'));
@@ -1582,9 +1583,9 @@ function loadWebBible(){
       .then(r=>{ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(d=>{
         if(!d || !d.books || !d.books.Genesis) throw new Error('bad bundle');
-        WEB_BIBLE = d.books; return WEB_BIBLE;
+        WEB_BIBLE = d.books; webBibleFailed = false; return WEB_BIBLE;
       })
-      .catch(err=>{ webBiblePromise = null; throw err; });
+      .catch(err=>{ webBiblePromise = null; webBibleFailed = true; throw err; });
   }
   return webBiblePromise;
 }
@@ -1731,7 +1732,15 @@ function pickVerse(side, n){
 function verseGridHtml(side, book, ch, v1, v2){
   if(!book) return '';
   const n = verseCount(book, ch);
-  if(!n) return `<p class="xref-hint">${WEB_BIBLE ? 'No verses found.' : 'Loading verses…'}</p>`;
+  if(!n){
+    if(!WEB_BIBLE && !webBibleFailed) return `<p class="xref-hint">Loading verses…</p>`;
+    // Bible file unavailable: type the verse(s) instead of tapping a grid.
+    return `<div style="display:flex; gap:6px; align-items:center;">
+      <input type="number" min="1" id="xref-${side}-v1" data-xref-vtype="${side}|1" class="map-input" style="margin:0; width:90px;" placeholder="Verse" value="${v1||''}">
+      <span style="color:var(--ink-soft);">to</span>
+      <input type="number" min="1" id="xref-${side}-v2" data-xref-vtype="${side}|2" class="map-input" style="margin:0; width:90px;" placeholder="(optional)" value="${v2||''}">
+    </div>`;
+  }
   const chips = [];
   for(let v=1; v<=n; v++){
     const on = v1 !== null && v >= v1 && v <= (v2 || v1);
@@ -8189,6 +8198,13 @@ function attachEvents(){
     document.querySelectorAll('[data-xref-ch]').forEach(sel=> sel.addEventListener('change', (e)=>{
       const side = sel.dataset.xrefCh;
       d[side + 'C'] = Number(e.target.value) || 1; d[side + 'V1'] = null; d[side + 'V2'] = null;
+      render();
+    }));
+    document.querySelectorAll('[data-xref-vtype]').forEach(inp=> inp.addEventListener('change', (e)=>{
+      const [side, which] = inp.dataset.xrefVtype.split('|');
+      const n = Number(e.target.value) || null;
+      if(which === '1'){ d[side + 'V1'] = n; if(d[side + 'V2'] && n && d[side + 'V2'] <= n) d[side + 'V2'] = null; }
+      else { d[side + 'V2'] = (n && d[side + 'V1'] && n > d[side + 'V1']) ? n : null; }
       render();
     }));
     const xrefToText = document.getElementById('xrefToText');
